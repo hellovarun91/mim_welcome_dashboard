@@ -1,0 +1,13 @@
+{
+  "name": "mim-welcome-dashboard",
+  "version": "1.0.0",
+  "description": "Welcome message dashboard for MIM visitor greeting",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.16.0"
+  }
+}

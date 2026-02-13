@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MIM Welcome Dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #1a1a1a;
+      color: #ededed;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      color: #40D9C7;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: #888;
+      font-size: 0.95rem;
+    }
+
+    /* Status */
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .status.connected { background: rgba(64, 217, 199, 0.15); color: #40D9C7; }
+    .status.disconnected { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .connected .status-dot { background: #40D9C7; }
+    .disconnected .status-dot { background: #e74c3c; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Card */
+    .card {
+      background: #333333;
+      border: 1px solid rgba(64, 217, 199, 0.3);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 4px 4px 12px rgba(0,0,0,0.25), -4px -4px 12px rgba(134,134,134,0.06);
+    }
+
+    .card h2 {
+      color: #40D9C7;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    /* Form */
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: block;
+      color: #40D9C7;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 14px 18px;
+      background: #1a1a1a;
+      border: 1px solid rgba(64, 217, 199, 0.4);
+      border-radius: 12px;
+      color: #ededed;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: #40D9C7;
+      box-shadow: 0 0 0 3px rgba(64, 217, 199, 0.15);
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: #666;
+    }
+
+    .field textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .hint {
+      color: #888;
+      font-size: 0.8rem;
+      margin-top: 6px;
+    }
+
+    /* Preview */
+    .preview-box {
+      background: #1a1a1a;
+      border: 1px solid rgba(64, 217, 199, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 80px;
+      line-height: 1.6;
+      font-size: 1rem;
+      color: #ededed;
+    }
+
+    .preview-box .highlight {
+      color: #40D9C7;
+      font-weight: 600;
+    }
+
+    /* Button */
+    .send-btn {
+      width: 100%;
+      padding: 16px;
+      background: #40D9C7;
+      color: #000;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.3s ease, transform 0.1s ease;
+      box-shadow: 0 0 20px rgba(64, 217, 199, 0.3);
+    }
+
+    .send-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .send-btn:active {
+      transform: scale(0.98);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: none;
+      transform: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      background: #40D9C7;
+      color: #000;
+      box-shadow: 0 0 30px rgba(64, 217, 199, 0.4);
+    }
+
+    .toast.error {
+      background: #e74c3c;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>MIM Welcome Dashboard</h1>
+      <p>Send welcome messages to the display</p>
+      <div id="status" class="status disconnected">
+        <span class="status-dot"></span>
+        <span id="statusText">Connecting...</span>
+      </div>
+    </div>
+
+    <!-- Visitor Details -->
+    <div class="card">
+      <h2>Visitor Details</h2>
+
+      <div class="field">
+        <label for="nameField">Name / Organisation</label>
+        <input type="text" id="nameField" placeholder="e.g. John Smith">
+      </div>
+
+      <div class="field">
+        <label for="companyField">Centre / Company Name</label>
+        <input type="text" id="companyField" placeholder="e.g. Saudi Aramco">
+      </div>
+    </div>
+
+    <!-- Message Template -->
+    <div class="card">
+      <h2>Welcome Message Template</h2>
+
+      <div class="field">
+        <label for="templateField">Template</label>
+        <textarea id="templateField">Welcome {name} from {company} to the Ministry of Investment Centre. We are delighted to have you here and look forward to showcasing the Kingdom's investment opportunities.</textarea>
+        <p class="hint">Use {name} and {company} as placeholders — they will be replaced with the values above.</p>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="card">
+      <h2>Message Preview</h2>
+      <div class="preview-box" id="preview">
+        Fill in the fields above to see the preview...
+      </div>
+    </div>
+
+    <!-- Send -->
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send Welcome Message</button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============================================
+    // CONFIGURATION
+    const WS_URL = 'ws://localhost:8080';
+    // ============================================
+
+    let ws;
+    let reconnectTimeout;
+
+    const nameField = document.getElementById('nameField');
+    const companyField = document.getElementById('companyField');
+    const templateField = document.getElementById('templateField');
+    const preview = document.getElementById('preview');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // --- WebSocket ---
+    function connect() {
+      ws = new WebSocket(WS_URL);
+
+      ws.onopen = () => {
+        updateStatus(true);
+      };
+
+      ws.onclose = () => {
+        updateStatus(false);
+        reconnectTimeout = setTimeout(connect, 3000);
+      };
+
+      ws.onerror = () => {};
+
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.type === 'ack') {
+            showToast('Message sent successfully!', 'success');
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Send Welcome Message';
+          }
+        } catch (e) {}
+      };
+    }
+
+    function updateStatus(connected) {
+      const el = document.getElementById('status');
+      const text = document.getElementById('statusText');
+      if (connected) {
+        el.className = 'status connected';
+        text.textContent = 'Connected';
+      } else {
+        el.className = 'status disconnected';
+        text.textContent = 'Disconnected - Reconnecting...';
+      }
+    }
+
+    // --- Preview ---
+    function getComposedMessage() {
+      const name = nameField.value.trim();
+      const company = companyField.value.trim();
+      const template = templateField.value;
+      return template
+        .replace(/\{name\}/g, name || '{name}')
+        .replace(/\{company\}/g, company || '{company}');
+    }
+
+    function updatePreview() {
+      const name = nameField.value.trim();
+      const company = companyField.value.trim();
+      const template = templateField.value;
+
+      if (!template) {
+        preview.innerHTML = '<span style="color:#666">Enter a message template...</span>';
+        return;
+      }
+
+      let html = template
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      if (name) {
+        html = html.replace(/\{name\}/g, '<span class="highlight">' + name.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>');
+      } else {
+        html = html.replace(/\{name\}/g, '<span style="color:#666">{name}</span>');
+      }
+
+      if (company) {
+        html = html.replace(/\{company\}/g, '<span class="highlight">' + company.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>');
+      } else {
+        html = html.replace(/\{company\}/g, '<span style="color:#666">{company}</span>');
+      }
+
+      preview.innerHTML = html;
+    }
+
+    nameField.addEventListener('input', updatePreview);
+    companyField.addEventListener('input', updatePreview);
+    templateField.addEventListener('input', updatePreview);
+
+    // --- Send ---
+    function sendMessage() {
+      const name = nameField.value.trim();
+      const company = companyField.value.trim();
+      const template = templateField.value.trim();
+
+      if (!name) {
+        showToast('Please enter a name', 'error');
+        nameField.focus();
+        return;
+      }
+
+      if (!company) {
+        showToast('Please enter a company/centre name', 'error');
+        companyField.focus();
+        return;
+      }
+
+      if (!template) {
+        showToast('Please enter a message template', 'error');
+        templateField.focus();
+        return;
+      }
+
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        showToast('Not connected to server', 'error');
+        return;
+      }
+
+      const text = template
+        .replace(/\{name\}/g, name)
+        .replace(/\{company\}/g, company);
+
+      const message = {
+        type: 'message',
+        text: text,
+        name: name,
+        company: company,
+        timestamp: Date.now(),
+      };
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Sending...';
+
+      ws.send(JSON.stringify(message));
+
+      // Fallback if no ack received
+      setTimeout(() => {
+        if (sendBtn.disabled) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send Welcome Message';
+        }
+      }, 3000);
+    }
+
+    // --- Toast ---
+    function showToast(msg, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'toast ' + type + ' show';
+      setTimeout(() => {
+        toast.className = 'toast';
+      }, 3000);
+    }
+
+    // --- Init ---
+    updatePreview();
+    connect();
+
+    window.addEventListener('beforeunload', () => {
+      if (reconnectTimeout) clearTimeout(reconnectTimeout);
+      if (ws) ws.close();
+    });
+  </script>
+</body>
+</html>
